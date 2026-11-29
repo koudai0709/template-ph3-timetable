@@ -3,6 +3,7 @@ import { PeriodCell } from "./PeriodCell.tsx";
 
 type TimetableGridProps = {
   courses: Course[];
+  onSelectCourse?: (id: number) => void;
 };
 
 const weekdays: { day: Day; label: string }[] = [
@@ -14,7 +15,7 @@ const weekdays: { day: Day; label: string }[] = [
 ];
 const periods = [1, 2, 3, 4, 5, 6];
 
-export function TimetableGrid({ courses }: TimetableGridProps) {
+export function TimetableGrid({ courses, onSelectCourse }: TimetableGridProps) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] table-fixed border-collapse">
@@ -35,6 +36,7 @@ export function TimetableGrid({ courses }: TimetableGridProps) {
                 <PeriodCell
                   key={day}
                   courses={courses.filter((course) => course.day === day && course.period === period)}
+                  onSelectCourse={onSelectCourse}
                 />
               ))}
             </tr>
