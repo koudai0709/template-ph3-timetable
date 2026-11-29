@@ -20,6 +20,7 @@ class CourseResource extends JsonResource
             'credits' => (int) $this->credits,
             'required' => (bool) $this->required,
             'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('name')->values()->all()),
+            'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
         ];
     }
 }

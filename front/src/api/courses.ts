@@ -13,7 +13,7 @@ export type CourseDetail = Course & {
   reviews: Review[];
 };
 
-export type CourseLoadError = "network" | "server" | "invalid";
+export type CourseLoadError = "network" | "server" | "invalid" | "notFound";
 
 type Result<T> =
   | { status: "success"; data: T }
@@ -53,12 +53,17 @@ function isCourseDetail(value: unknown): value is CourseDetail {
 async function getData<T>(
   url: string,
   isData: (value: unknown) => value is T,
+  distinguishNotFound = false,
 ): Promise<Result<T>> {
   let response: Response;
   try {
     response = await fetch(url, { headers: { Accept: "application/json" } });
   } catch {
     return { status: "error", reason: "network" };
+  }
+
+  if (distinguishNotFound && response.status === 404) {
+    return { status: "error", reason: "notFound" };
   }
 
   if (!response.ok) {
@@ -84,5 +89,5 @@ export function getCourses(): Promise<Result<Course[]>> {
 }
 
 export function getCourseDetail(id: number): Promise<Result<CourseDetail>> {
-  return getData(`/api/courses/${id}`, isCourseDetail);
+  return getData(`/api/courses/${id}`, isCourseDetail, true);
 }
