@@ -1,5 +1,6 @@
 import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
+import { apiFailure, apiRequest, type ApiError } from "./http.ts";
 
 type Review = {
   id: number;
@@ -13,7 +14,7 @@ export type CourseDetail = Course & {
   reviews: Review[];
 };
 
-export type CourseLoadError = "network" | "server" | "invalid" | "notFound";
+export type CourseLoadError = ApiError | "notFound";
 
 type Result<T> =
   | { status: "success"; data: T }
@@ -55,26 +56,13 @@ async function getData<T>(
   isData: (value: unknown) => value is T,
   distinguishNotFound = false,
 ): Promise<Result<T>> {
-  let response: Response;
-  try {
-    response = await fetch(url, { headers: { Accept: "application/json" } });
-  } catch {
-    return { status: "error", reason: "network" };
-  }
-
-  if (distinguishNotFound && response.status === 404) {
+  const { status, body } = await apiRequest(url);
+  if (distinguishNotFound && status === 404) {
     return { status: "error", reason: "notFound" };
   }
 
-  if (!response.ok) {
-    return { status: "error", reason: "server" };
-  }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return { status: "error", reason: "invalid" };
+  if (status === null || status < 200 || status >= 300) {
+    return { status: "error", reason: apiFailure(status) };
   }
 
   if (typeof body !== "object" || body === null || !("data" in body) || !isData(body.data)) {
@@ -137,34 +125,16 @@ async function writeCourse(
   method: "POST" | "PATCH",
   input: Partial<CourseWriteInput>,
 ): Promise<WriteResult> {
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method,
-      headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-  } catch {
-    return { status: "error", reason: "network" };
-  }
-
-  if (response.status === 404) {
+  const { status, body } = await apiRequest(url, method, input);
+  if (status === 404) {
     return { status: "error", reason: "notFound" };
   }
-  if (!response.ok && response.status !== 422) {
-    return { status: "error", reason: "server" };
-  }
-
-  let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    return { status: "error", reason: "invalid" };
-  }
-
-  if (response.status === 422) {
+  if (status === 422) {
     const errors = readFieldErrors(body);
     return errors ? { status: "validation", errors } : { status: "error", reason: "invalid" };
+  }
+  if (status === null || status < 200 || status >= 300) {
+    return { status: "error", reason: apiFailure(status) };
   }
 
   if (typeof body !== "object" || body === null || !("data" in body) || !isCourse(body.data)) {

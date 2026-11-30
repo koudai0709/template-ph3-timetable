@@ -1,7 +1,8 @@
 <?php
 
 use App\Http\Controllers\Api\CourseController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\SessionController;
+use App\Http\Controllers\Api\TimetableEntryController;
 use Illuminate\Support\Facades\Route;
 
 // ここに書いたルートは、URL の頭に /api が付く（/user なら /api/user）。
@@ -12,7 +13,12 @@ Route::post('/courses', [CourseController::class, 'store']);
 Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
 Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
 
-// php artisan install:api が入れたルート。ログインの仕組み（Sanctum）と一緒に W9 で使う。今週は触らない
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::post('/login', [SessionController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [SessionController::class, 'logout']);
+    Route::get('/user', [SessionController::class, 'user']);
+    Route::get('/me/entries', [TimetableEntryController::class, 'index']);
+    Route::post('/me/entries', [TimetableEntryController::class, 'store']);
+    Route::delete('/me/entries/{entry}', [TimetableEntryController::class, 'destroy'])->whereNumber('entry');
+});

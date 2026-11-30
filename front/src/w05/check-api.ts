@@ -1,8 +1,9 @@
 /// <reference types="node" />
 // （上の1行は、このファイルだけ Node.js の process を使うための型の読み込み。画面のコードには要らない）
-// W5：自分の Laravel が返す /api/courses を本物の fetch で取り、W2 の isCourse に通す（このファイルは書き換えない）
+// W5：自分の Laravel が返す /api/courses を取得し、W2 の isCourse に通す
 // 動かし方：リポジトリの一番上で docker compose up -d をしてから、front/ で pnpm w05
 import { isCourse } from "../w02/api.ts";
+import { apiRequest } from "../api/http.ts";
 
 const url = process.env.API_URL ?? "http://localhost:8080/api/courses";
 
@@ -25,15 +26,12 @@ function reasons(item: unknown): string[] {
     .filter((key) => !isCourse({ ...validSample, [key]: row[key] }))
     .map((key) => (key in row ? `${key} が ${describe(row[key])}（ほしいのは${want[key]}）` : `${key} がない`));
 }
-let response: Response;
-try {
-  response = await fetch(url, { headers: { Accept: "application/json" } });
-} catch {
+const { status, body } = await apiRequest(url);
+if (status === null) {
   console.log(`${url} につながりませんでした。docker compose up -d をしたか確かめてください`);
   process.exit(1);
 }
-console.log(`GET ${url} → ${response.status}`);
-const body: unknown = await response.json().catch(() => null);
+console.log(`GET ${url} → ${status}`);
 // { "data": [ ... ] } で包まれていればその中身を、配列がそのまま届いたら配列を、授業の並びとして見る
 const items: unknown[] | null = Array.isArray(body)
   ? body

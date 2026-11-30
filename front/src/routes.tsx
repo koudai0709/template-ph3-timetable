@@ -5,12 +5,15 @@ import { CoursesPage } from "./pages/CoursesPage.tsx";
 import { CourseDetailPage } from "./pages/CourseDetailPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { NewCoursePage } from "./pages/NewCoursePage.tsx";
+import { LoginPage } from "./pages/LoginPage.tsx";
+import { RequireAuth } from "./auth/RequireAuth.tsx";
 
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      { index: true, element: <TimetablePage /> },
+      { element: <RequireAuth />, children: [{ index: true, element: <TimetablePage /> }] },
+      { path: "login", element: <LoginPage /> },
       { path: "courses", element: <CoursesPage /> },
       { path: "courses/new", element: <NewCoursePage /> },
       { path: "courses/:id", element: <CourseDetailPage /> },
