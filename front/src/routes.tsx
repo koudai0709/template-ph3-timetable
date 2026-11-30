@@ -4,6 +4,7 @@ import { TimetablePage } from "./pages/TimetablePage.tsx";
 import { CoursesPage } from "./pages/CoursesPage.tsx";
 import { CourseDetailPage } from "./pages/CourseDetailPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
+import { NewCoursePage } from "./pages/NewCoursePage.tsx";
 
 export const routes: RouteObject[] = [
   {
@@ -11,7 +12,9 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <TimetablePage /> },
       { path: "courses", element: <CoursesPage /> },
+      { path: "courses/new", element: <NewCoursePage /> },
       { path: "courses/:id", element: <CourseDetailPage /> },
+      { path: "courses/:id/edit", element: <CourseDetailPage editing /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

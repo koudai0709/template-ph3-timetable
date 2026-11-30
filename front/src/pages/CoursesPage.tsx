@@ -1,4 +1,4 @@
-import { useNavigate, useOutletContext, useSearchParams } from "react-router";
+import { Link, useNavigate, useOutletContext, useSearchParams } from "react-router";
 import { TimetableGrid } from "../components/TimetableGrid.tsx";
 import type { Day } from "../types.ts";
 import { errorMessages } from "./courseLoadState.ts";
@@ -25,6 +25,7 @@ export function CoursesPage() {
   return (
     <section className="space-y-3">
       <h1 className="text-2xl font-bold">授業一覧</h1>
+      <Link to="/courses/new" className="inline-block text-blue-800 underline">授業を登録</Link>
       <label className="flex items-center gap-2">
         曜日
         <select

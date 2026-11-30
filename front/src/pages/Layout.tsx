@@ -10,6 +10,7 @@ export type LayoutContext = {
   notice: string | null;
   addCourse: (course: Course) => void;
   removeCourse: (id: number) => void;
+  refreshCatalog: () => void;
 };
 
 const dayLabels: Record<Day, string> = {
@@ -24,10 +25,15 @@ export function Layout() {
   const [catalog, setCatalog] = useState<LoadState<Course[]>>({ status: "loading" });
   const [selectedCourses, setSelectedCourses] = useState<Course[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
+  const [catalogVersion, setCatalogVersion] = useState(0);
 
   useEffect(() => {
-    void getCourses().then(setCatalog);
-  }, []);
+    let ignore = false;
+    void getCourses().then((result) => {
+      if (!ignore) setCatalog(result);
+    });
+    return () => { ignore = true; };
+  }, [catalogVersion]);
 
   function addCourse(course: Course): void {
     const existing = selectedCourses.find(
@@ -46,7 +52,11 @@ export function Layout() {
     setSelectedCourses((current) => current.filter((course) => course.id !== id));
   }
 
-  const context: LayoutContext = { catalog, selectedCourses, notice, addCourse, removeCourse };
+  function refreshCatalog(): void {
+    setCatalogVersion((current) => current + 1);
+  }
+
+  const context: LayoutContext = { catalog, selectedCourses, notice, addCourse, removeCourse, refreshCatalog };
 
   return (
     <>

@@ -1,0 +1,13 @@
+'{"code":"ZZW990","name":"W8 curl verification","teacher":"","day":9,"period":6,"room":"J302","credits":2,"required":false}' | curl.exe -sS -i --max-time 25 -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary '@-' http://127.0.0.1:8080/api/courses
+
+HTTP/1.1 422 Unprocessable Content
+Server: nginx/1.29.8
+Content-Type: application/json
+Transfer-Encoding: chunked
+Connection: keep-alive
+X-Powered-By: PHP/8.4.28
+Cache-Control: no-cache, private
+Date: Mon, 30 Nov 2026 01:49:21 GMT
+Access-Control-Allow-Origin: *
+
+{"message":"\u66dc\u65e5\u306f1\u301c5\u306e\u7bc4\u56f2\u3067\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002","errors":{"day":["\u66dc\u65e5\u306f1\u301c5\u306e\u7bc4\u56f2\u3067\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002"]}}

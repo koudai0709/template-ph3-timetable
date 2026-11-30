@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { getCourseDetail, type CourseDetail } from "../api/courses.ts";
 import { CourseDetailPanel } from "../components/CourseDetailPanel.tsx";
+import { CourseForm } from "../components/CourseForm.tsx";
 import { errorMessages, type LoadState } from "./courseLoadState.ts";
 
-export function CourseDetailPage() {
+export function CourseDetailPage({ editing = false }: { editing?: boolean }) {
   const { id } = useParams();
   const courseId = parseCourseId(id);
 
   return (
     <section className="space-y-3">
-      <h1 className="text-2xl font-bold">授業の詳細</h1>
+      <h1 className="text-2xl font-bold">{editing ? "授業を更新" : "授業の詳細"}</h1>
       {courseId === null ? (
         <p role="alert">{errorMessages.notFound}</p>
       ) : (
-        <CourseDetailContent key={courseId} id={courseId} />
+        <CourseDetailContent key={`${courseId}-${editing}`} id={courseId} editing={editing} />
       )}
     </section>
   );
@@ -29,7 +30,7 @@ function parseCourseId(id: string | undefined): number | null {
   return Number.isSafeInteger(courseId) ? courseId : null;
 }
 
-function CourseDetailContent({ id }: { id: number }) {
+function CourseDetailContent({ id, editing }: { id: number; editing: boolean }) {
   const [detail, setDetail] = useState<LoadState<CourseDetail>>({ status: "loading" });
 
   useEffect(() => {
@@ -48,7 +49,14 @@ function CourseDetailContent({ id }: { id: number }) {
     <>
       {detail.status === "loading" && <p role="status">読み込み中</p>}
       {detail.status === "error" && <p role="alert">{errorMessages[detail.reason]}</p>}
-      {detail.status === "success" && <CourseDetailPanel course={detail.data} />}
+      {detail.status === "success" && (editing ? (
+        <CourseForm course={detail.data} />
+      ) : (
+        <>
+          <Link to={`/courses/${id}/edit`} className="inline-block text-blue-800 underline">授業を編集</Link>
+          <CourseDetailPanel course={detail.data} />
+        </>
+      ))}
     </>
   );
 }
