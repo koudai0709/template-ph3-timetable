@@ -1,31 +1,22 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
+import { logOut } from "../api/auth.ts";
 import { getCourses } from "../api/courses.ts";
-import type { Course, Day } from "../types.ts";
-import type { LoadState } from "./courseLoadState.ts";
+import { useAuth } from "../auth/AuthContext.tsx";
+import type { Course } from "../types.ts";
+import { errorMessages, type LoadState } from "./courseLoadState.ts";
 
 export type LayoutContext = {
   catalog: LoadState<Course[]>;
-  selectedCourses: Course[];
-  notice: string | null;
-  addCourse: (course: Course) => void;
-  removeCourse: (id: number) => void;
   refreshCatalog: () => void;
 };
 
-const dayLabels: Record<Day, string> = {
-  1: "月",
-  2: "火",
-  3: "水",
-  4: "木",
-  5: "金",
-};
-
 export function Layout() {
+  const { auth, signOut } = useAuth();
   const [catalog, setCatalog] = useState<LoadState<Course[]>>({ status: "loading" });
-  const [selectedCourses, setSelectedCourses] = useState<Course[]>([]);
-  const [notice, setNotice] = useState<string | null>(null);
   const [catalogVersion, setCatalogVersion] = useState(0);
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -35,28 +26,26 @@ export function Layout() {
     return () => { ignore = true; };
   }, [catalogVersion]);
 
-  function addCourse(course: Course): void {
-    const existing = selectedCourses.find(
-      (selected) => selected.day === course.day && selected.period === course.period,
-    );
-    if (existing) {
-      setNotice(`${dayLabels[existing.day]}${existing.period}にはすでに ${existing.name} があります`);
-      return;
+  async function handleLogout(): Promise<void> {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError("");
+    try {
+      const result = await logOut();
+      if (result.ok) signOut();
+      else if (result.reason !== "unauthorized") {
+        setLogoutError(result.reason === "server" ? "ログアウトできませんでした" : errorMessages[result.reason]);
+      }
+    } finally {
+      setLoggingOut(false);
     }
-
-    setSelectedCourses([...selectedCourses, course]);
-    setNotice(null);
-  }
-
-  function removeCourse(id: number): void {
-    setSelectedCourses((current) => current.filter((course) => course.id !== id));
   }
 
   function refreshCatalog(): void {
     setCatalogVersion((current) => current + 1);
   }
 
-  const context: LayoutContext = { catalog, selectedCourses, notice, addCourse, removeCourse, refreshCatalog };
+  const context: LayoutContext = { catalog, refreshCatalog };
 
   return (
     <>
@@ -64,7 +53,17 @@ export function Layout() {
         <nav aria-label="メインナビゲーション" className="flex flex-wrap gap-4 text-blue-800">
           <NavLink to="/" end className="underline aria-[current=page]:font-bold">自分の時間割</NavLink>
           <NavLink to="/courses" className="underline aria-[current=page]:font-bold">授業一覧</NavLink>
+          {auth.status === "guest" && <Link to="/login" className="underline">ログイン</Link>}
+          {auth.status === "signedIn" && (
+            <span className="flex flex-wrap items-center gap-3">
+              <span className="text-slate-800">{auth.user.name}</span>
+              <button type="button" className="underline disabled:opacity-50" onClick={() => void handleLogout()} disabled={loggingOut}>
+                ログアウト
+              </button>
+            </span>
+          )}
         </nav>
+        {auth.status === "signedIn" && logoutError && <p role="alert" className="text-red-700">{logoutError}</p>}
       </header>
       <main className="p-4">
         <Outlet context={context} />
