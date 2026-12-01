@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { useAuth } from "../auth/AuthContext.tsx";
 import { getCourseDetail, type CourseDetail } from "../api/courses.ts";
 import { CourseDetailPanel } from "../components/CourseDetailPanel.tsx";
 import { CourseForm } from "../components/CourseForm.tsx";
@@ -31,6 +32,7 @@ function parseCourseId(id: string | undefined): number | null {
 }
 
 function CourseDetailContent({ id, editing }: { id: number; editing: boolean }) {
+  const { auth } = useAuth();
   const [detail, setDetail] = useState<LoadState<CourseDetail>>({ status: "loading" });
 
   useEffect(() => {
@@ -53,7 +55,9 @@ function CourseDetailContent({ id, editing }: { id: number; editing: boolean }) 
         <CourseForm course={detail.data} />
       ) : (
         <>
-          <Link to={`/courses/${id}/edit`} className="inline-block text-blue-800 underline">授業を編集</Link>
+          {auth.status === "signedIn" && auth.user.is_admin && (
+            <Link to={`/courses/${id}/edit`} className="inline-block text-blue-800 underline">授業を編集</Link>
+          )}
           <CourseDetailPanel course={detail.data} />
         </>
       ))}

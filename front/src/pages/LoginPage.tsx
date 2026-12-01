@@ -7,8 +7,10 @@ import { errorMessages } from "./courseLoadState.ts";
 
 function returnPath(state: unknown): string {
   if (typeof state !== "object" || state === null || !("from" in state) || typeof state.from !== "string") return "/";
-  // 手順6で認証が必要なページは / のみ。クエリとハッシュも復元する。
-  return /^\/(?:[?#][^\u0000-\u001f]*)?$/.test(state.from) ? state.from : "/";
+  // アプリ内の認証が必要なページにだけ戻す。
+  return /^\/(?:courses\/(?:new|[1-9][0-9]*\/edit)\/?)?(?:[?#][^\u0000-\u001f]*)?$/.test(state.from)
+    ? state.from
+    : "/";
 }
 
 export function LoginPage() {
@@ -36,6 +38,8 @@ export function LoginPage() {
       const result = await logIn(email, password);
       if (result.ok) {
         signIn(result.user);
+      } else if (result.reason === "rateLimited") {
+        setMessage("ログインの試行回数が上限に達しました。しばらく待ってから再試行してください。");
       } else if (result.reason === "validation") {
         setErrors({ email: result.email, password: result.password });
         if (result.email.length === 0 && result.password.length === 0) setMessage("ログインできませんでした");

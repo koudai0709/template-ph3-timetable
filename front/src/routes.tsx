@@ -15,9 +15,14 @@ export const routes: RouteObject[] = [
       { element: <RequireAuth />, children: [{ index: true, element: <TimetablePage /> }] },
       { path: "login", element: <LoginPage /> },
       { path: "courses", element: <CoursesPage /> },
-      { path: "courses/new", element: <NewCoursePage /> },
       { path: "courses/:id", element: <CourseDetailPage /> },
-      { path: "courses/:id/edit", element: <CourseDetailPage editing /> },
+      {
+        element: <RequireAuth staffOnly />,
+        children: [
+          { path: "courses/new", element: <NewCoursePage /> },
+          { path: "courses/:id/edit", element: <CourseDetailPage editing /> },
+        ],
+      },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

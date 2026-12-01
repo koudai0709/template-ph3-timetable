@@ -4,6 +4,7 @@ export type AuthUser = {
   id: number;
   name: string;
   email: string;
+  is_admin: boolean;
 };
 
 type UserResult =
@@ -15,10 +16,11 @@ function readUser(status: number | null, body: unknown): UserResult {
   if (typeof body !== "object" || body === null ||
       !("id" in body) || typeof body.id !== "number" ||
       !("name" in body) || typeof body.name !== "string" ||
-      !("email" in body) || typeof body.email !== "string") {
+      !("email" in body) || typeof body.email !== "string" ||
+      !("is_admin" in body) || typeof body.is_admin !== "boolean") {
     return { ok: false, reason: "invalid" };
   }
-  return { ok: true, user: { id: body.id, name: body.name, email: body.email } };
+  return { ok: true, user: { id: body.id, name: body.name, email: body.email, is_admin: body.is_admin } };
 }
 
 export async function getUser(): Promise<UserResult> {
@@ -27,9 +29,12 @@ export async function getUser(): Promise<UserResult> {
 }
 
 export async function logIn(email: string, password: string): Promise<
-  UserResult | { ok: false; reason: "validation"; email: string[]; password: string[] }
+  UserResult
+  | { ok: false; reason: "validation"; email: string[]; password: string[] }
+  | { ok: false; reason: "rateLimited" }
 > {
   const { status, body } = await apiRequest("/api/login", "POST", { email, password });
+  if (status === 429) return { ok: false, reason: "rateLimited" };
   if (status === 422) {
     return { ok: false, reason: "validation", email: validationMessages(body, "email"), password: validationMessages(body, "password") };
   }
