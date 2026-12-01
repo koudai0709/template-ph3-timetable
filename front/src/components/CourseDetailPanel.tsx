@@ -1,4 +1,5 @@
 import type { CourseDetail } from "../api/courses.ts";
+import { CourseReviews } from "./CourseReviews.tsx";
 
 export function CourseDetailPanel({ course }: { course: CourseDetail }) {
   return (
@@ -14,22 +15,7 @@ export function CourseDetailPanel({ course }: { course: CourseDetail }) {
         <dt className="font-medium">タグ</dt>
         <dd>{course.tags.length === 0 ? "タグはありません" : course.tags.join("、")}</dd>
       </dl>
-      <h4 className="font-medium">レビュー</h4>
-      {course.reviews.length === 0 ? (
-        <p>まだレビューはありません</p>
-      ) : (
-        <ul className="space-y-3">
-          {course.reviews.map((review) => (
-            <li key={review.id} className="border-t border-slate-200 pt-2">
-              <p className="font-medium">{review.author}</p>
-              <p className="whitespace-pre-wrap wrap-break-word">{review.body}</p>
-              <time dateTime={review.created_at} className="text-sm text-slate-600">
-                {review.created_at.slice(0, 10)}
-              </time>
-            </li>
-          ))}
-        </ul>
-      )}
+      <CourseReviews course={course} />
     </div>
   );
 }

@@ -7,8 +7,10 @@ import { CourseForm } from "../components/CourseForm.tsx";
 import { errorMessages, type LoadState } from "./courseLoadState.ts";
 
 export function CourseDetailPage({ editing = false }: { editing?: boolean }) {
+  const { auth } = useAuth();
   const { id } = useParams();
   const courseId = parseCourseId(id);
+  const viewer = auth.status === "signedIn" ? auth.user.id : "guest";
 
   return (
     <section className="space-y-3">
@@ -16,7 +18,7 @@ export function CourseDetailPage({ editing = false }: { editing?: boolean }) {
       {courseId === null ? (
         <p role="alert">{errorMessages.notFound}</p>
       ) : (
-        <CourseDetailContent key={`${courseId}-${editing}`} id={courseId} editing={editing} />
+        <CourseDetailContent key={`${courseId}-${editing}-${viewer}`} id={courseId} editing={editing} />
       )}
     </section>
   );

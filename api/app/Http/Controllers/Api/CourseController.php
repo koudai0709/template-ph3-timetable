@@ -31,11 +31,11 @@ class CourseController extends Controller
         return CourseResource::collection($courses);
     }
 
-    public function show(Course $course): CourseResource
+    public function show(Course $course): JsonResponse
     {
         $course->load(['tags', 'reviews.user']);
 
-        return new CourseResource($course);
+        return (new CourseResource($course))->response()->header('Cache-Control', 'private, no-store');
     }
 
     public function store(StoreCourseRequest $request): JsonResponse
