@@ -15,7 +15,7 @@ export function AuthCheck() {
   );
 }
 
-export function RequireAuth() {
+export function RequireAuth({ staffOnly = false }: { staffOnly?: boolean }) {
   const { auth } = useAuth();
   const location = useLocation();
   const layout = useOutletContext<LayoutContext>();
@@ -23,6 +23,9 @@ export function RequireAuth() {
   if (auth.status === "checking") return <AuthCheck />;
   if (auth.status === "guest") {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search + location.hash }} />;
+  }
+  if (staffOnly && !auth.user.is_admin) {
+    return <p role="alert">このページを見る権限がありません</p>;
   }
   return <Outlet key={auth.user.id} context={layout} />;
 }

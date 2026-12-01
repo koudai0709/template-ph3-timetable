@@ -9,6 +9,11 @@ use Illuminate\Validation\Validator;
 
 class StoreCourseRequest extends FormRequest
 {
+    public function authorize(): bool
+    {
+        return $this->user()->can('create', Course::class);
+    }
+
     public function rules(): array
     {
         return $this->courseRules();
@@ -29,7 +34,7 @@ class StoreCourseRequest extends FormRequest
         return [
             'code' => ['bail', 'required', 'string', 'regex:/\A[A-Z]{2,3}[0-9]{3}\z/', $uniqueCode],
             'name' => ['bail', 'required', 'string', 'max:100', 'not_regex:/\x00/'],
-            'teacher' => ['bail', 'nullable', 'string', 'not_regex:/\x00/'],
+            'teacher' => ['bail', 'nullable', 'string', 'max:50', 'not_regex:/\x00/'],
             'day' => ['bail', 'required', 'integer:strict', 'between:1,5'],
             'period' => ['bail', 'required', 'integer:strict', 'between:1,6'],
             'room' => $roomRules,
@@ -81,6 +86,7 @@ class StoreCourseRequest extends FormRequest
             'code.regex' => '授業コードは英大文字2〜3文字と数字3桁で入力してください。',
             'code.unique' => 'この授業コードはすでに使われています。',
             'name.max' => '授業名は100文字以内で入力してください。',
+            'teacher.max' => '担当は50文字以内で入力してください。',
             'room.exists' => '指定した教室は存在しません。',
             'required.boolean' => '必修は真偽値で指定してください。',
         ];

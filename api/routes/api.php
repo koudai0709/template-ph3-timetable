@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Route;
 // W5 から、画面（React）に JSON を返すルートをここに足していく。
 
 Route::get('/courses', [CourseController::class, 'index']);
-Route::post('/courses', [CourseController::class, 'store']);
 Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course');
-Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
 
 Route::post('/login', [SessionController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/courses', [CourseController::class, 'store']);
+    Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
     Route::post('/logout', [SessionController::class, 'logout']);
     Route::get('/user', [SessionController::class, 'user']);
     Route::get('/me/entries', [TimetableEntryController::class, 'index']);

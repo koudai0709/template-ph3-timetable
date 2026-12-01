@@ -21,10 +21,11 @@ class TimetableApiTest extends TestCase
     public function test_valid_credentials_log_in_and_return_only_public_fields(): void
     {
         $user = User::factory()->create();
+        $public = $user->only(['id', 'name', 'email', 'is_admin']);
         $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])
-            ->assertOk()->assertExactJson($user->only(['id', 'name', 'email']));
+            ->assertOk()->assertExactJson($public);
         $this->assertAuthenticatedAs($user, 'web');
-        $this->getJson('/api/user')->assertOk()->assertExactJson($user->only(['id', 'name', 'email']));
+        $this->getJson('/api/user')->assertOk()->assertExactJson($public);
     }
 
     public function test_invalid_credentials_return_422_and_an_email_error(): void
