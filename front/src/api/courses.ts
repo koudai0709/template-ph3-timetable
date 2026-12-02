@@ -1,17 +1,21 @@
 import type { Course } from "../types.ts";
 import { isCourse } from "../w02/api.ts";
-import { apiFailure, apiRequest, type ApiError } from "./http.ts";
+import { apiFailure, apiRequest, validationMessages, type ApiError } from "./http.ts";
 
-type Review = {
+export type Review = {
   id: number;
   body: string;
   author: string;
   created_at: string;
 };
 
+export type ReviewUnavailableReason = "guest" | "not_approved" | "already_reviewed";
+
 export type CourseDetail = Course & {
   tags: string[];
   reviews: Review[];
+  can_review: boolean;
+  review_unavailable_reason: ReviewUnavailableReason | null;
 };
 
 export type CourseLoadError = ApiError | "notFound";
@@ -23,7 +27,7 @@ type Result<T> =
 function isReview(value: unknown): value is Review {
   return (
     typeof value === "object" && value !== null && !Array.isArray(value) &&
-    "id" in value && typeof value.id === "number" &&
+    "id" in value && typeof value.id === "number" && Number.isSafeInteger(value.id) && value.id > 0 &&
     "body" in value && typeof value.body === "string" &&
     "author" in value && typeof value.author === "string" &&
     "created_at" in value && typeof value.created_at === "string"
@@ -47,7 +51,15 @@ function isCourseDetail(value: unknown): value is CourseDetail {
   return (
     isCourse(value) &&
     "tags" in value && isArrayOf(value.tags, isString) &&
-    "reviews" in value && isArrayOf(value.reviews, isReview)
+    "reviews" in value && isArrayOf(value.reviews, isReview) &&
+    "can_review" in value && "review_unavailable_reason" in value &&
+    (value.can_review === true
+      ? value.review_unavailable_reason === null
+      : value.can_review === false && (
+        value.review_unavailable_reason === "guest" ||
+        value.review_unavailable_reason === "not_approved" ||
+        value.review_unavailable_reason === "already_reviewed"
+      ))
   );
 }
 
@@ -78,6 +90,20 @@ export function getCourses(): Promise<Result<Course[]>> {
 
 export function getCourseDetail(id: number): Promise<Result<CourseDetail>> {
   return getData(`/api/courses/${id}`, isCourseDetail, true);
+}
+
+export async function postReview(id: number, text: string): Promise<
+  Result<Review> | { status: "validation"; messages: string[] } | { status: "forbidden" }
+> {
+  const { status, body } = await apiRequest(`/api/courses/${id}/reviews`, "POST", { body: text });
+  if (status === 422) return { status: "validation", messages: validationMessages(body, "body") };
+  if (status === 403) return { status: "forbidden" };
+  if (status === 404) return { status: "error", reason: "notFound" };
+  if (status !== 201) return { status: "error", reason: apiFailure(status) };
+  if (typeof body !== "object" || body === null || !("data" in body) || !isReview(body.data)) {
+    return { status: "error", reason: "invalid" };
+  }
+  return { status: "success", data: body.data };
 }
 
 export type CourseWriteInput = {

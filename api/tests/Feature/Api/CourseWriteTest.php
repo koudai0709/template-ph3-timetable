@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Api;
 
 use App\Models\Course;
 use App\Models\User;
@@ -47,6 +47,18 @@ class CourseWriteTest extends TestCase
     {
         $id = Course::max('id') + 1;
         $this->patchJson("/api/courses/{$id}", ['credits' => 4])->assertNotFound();
+    }
+
+    public function test_rejects_missing_required_fields_without_inserting(): void
+    {
+        $before = Course::count();
+
+        $this->postJson('/api/courses', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['code', 'name', 'day', 'period', 'room', 'credits', 'required'])
+            ->assertJsonMissingValidationErrors('teacher');
+
+        $this->assertSame($before, Course::count());
     }
 
     #[DataProvider('invalidValues')]
@@ -119,6 +131,10 @@ class CourseWriteTest extends TestCase
 
         $this->patchJson($url, ['room' => 'J201', 'code' => 'CS101'])
             ->assertUnprocessable()->assertJsonValidationErrors(['code', 'room']);
+        $this->patchJson($url, ['room' => 'J201', 'day' => 1, 'period' => 1])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('room')
+            ->assertJsonMissingValidationErrors('code');
         $this->patchJson($url, ['day' => 9, 'teacher' => '変更されない'])
             ->assertUnprocessable()->assertJsonPath('errors.day.0', '曜日は1〜5の範囲で入力してください。');
         $this->assertSame($before, $course->fresh()->getAttributes());
