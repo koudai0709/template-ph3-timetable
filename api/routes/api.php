@@ -15,6 +15,7 @@ Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber(
 Route::post('/login', [SessionController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/courses/export', [CourseController::class, 'export']);
     Route::post('/courses', [CourseController::class, 'store']);
     Route::patch('/courses/{course}', [CourseController::class, 'update'])->whereNumber('course');
     Route::post('/courses/{course}/reviews', [ReviewController::class, 'store'])->whereNumber('course');
