@@ -2,16 +2,32 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Course extends Model
 {
+    public const SLOT_UNIQUE = 'courses_room_day_period_unique';
+
     // courses は大学の授業データ。created_at・updated_at の列はない
     protected $table = 'courses';
 
     protected $fillable = ['code', 'name', 'teacher', 'day', 'period', 'room', 'credits', 'required'];
 
     public $timestamps = false;
+
+    public function scopeInSlot(Builder $query, string $room, int $day, int $period): Builder
+    {
+        return $query->where('room', $room)->where('day', $day)->where('period', $period);
+    }
+
+    public function roomConflictMessage(): string
+    {
+        $weekdays = [1 => '月', '火', '水', '木', '金'];
+        $weekday = $weekdays[$this->day];
+
+        return "{$this->room} の{$weekday}{$this->period}にはすでに {$this->name} があります";
+    }
 
     public function entries()
     {
