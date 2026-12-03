@@ -60,10 +60,10 @@ class TimetableExportTest extends TestCase
     public function test_曜日が日本語で出力され正しい順番に並ぶ(): void
     {
         $fixtures = [
-            ['code' => 'ZZX903', 'day' => 2, 'period' => 1],
-            ['code' => 'ZZX902', 'day' => 1, 'period' => 2],
-            ['code' => 'ZZX901', 'day' => 1, 'period' => 2],
-            ['code' => 'ZZX904', 'day' => 1, 'period' => 1],
+            ['code' => 'ZZX903', 'day' => 2, 'period' => 1, 'room' => 'C201'],
+            ['code' => 'ZZX902', 'day' => 1, 'period' => 2, 'room' => 'B102'],
+            ['code' => 'ZZX901', 'day' => 1, 'period' => 2, 'room' => 'C201'],
+            ['code' => 'ZZX904', 'day' => 1, 'period' => 1, 'room' => 'B102'],
         ];
         foreach ($fixtures as $fixture) {
             CourseFactory::new()->create($fixture);
@@ -129,8 +129,8 @@ class TimetableExportTest extends TestCase
 
     public function test_数式として扱われる文字列が無害化される(): void
     {
-        $first = CourseFactory::new()->create(['name' => '=1+1', 'teacher' => '+2']);
-        $second = CourseFactory::new()->create(['name' => '-3', 'teacher' => '@sample']);
+        $first = CourseFactory::new()->create(['name' => '=1+1', 'teacher' => '+2', 'room' => 'B102']);
+        $second = CourseFactory::new()->create(['name' => '-3', 'teacher' => '@sample', 'room' => 'C201']);
         $this->signInAsAcademicOffice();
         $rows = $this->rows($this->getJson('/api/courses/export')->assertOk());
 

@@ -60,16 +60,14 @@ class StoreCourseRequest extends FormRequest
                     return;
                 }
 
-                $query = Course::where('room', $room)->where('day', $day)->where('period', $period);
+                $query = Course::inSlot($room, $day, $period);
                 if ($course !== null) {
                     $query->where('id', '!=', $course->id);
                 }
 
                 $existing = $query->orderBy('id')->first();
                 if ($existing !== null) {
-                    $days = [1 => '月', '火', '水', '木', '金'];
-                    $weekday = $days[$day];
-                    $validator->errors()->add('room', "{$room} の{$weekday}{$period}にはすでに {$existing->name} があります");
+                    $validator->errors()->add('room', $existing->roomConflictMessage());
                 }
             },
         ];
